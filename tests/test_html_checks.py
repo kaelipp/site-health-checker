@@ -107,3 +107,9 @@ def test_every_check_survives_empty_or_malformed_input(fn, html):
     result = fn(html, URL)
     assert isinstance(result, list)
     assert len(result) <= 1
+
+
+def test_heading_order_message_reads_naturally_when_page_starts_below_h1():
+    findings = check_headings("<html><body><h3>Welcome</h3></body></html>", "http://x/")
+    messages = [f.detail for f in findings if f.check == "heading-order"]
+    assert messages == ["First heading on the page is H3; the page should start with H1."]

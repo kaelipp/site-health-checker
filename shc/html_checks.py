@@ -52,7 +52,11 @@ def check_headings(html: str, url: str) -> list[Finding]:
         previous = 0
         for level in levels:
             if previous == 0 and level > 2 or (previous and level - previous > 1):
-                findings.append(Finding("heading-order", "low", url, f"Heading level jumps from H{previous or 'none'} to H{level}."))
+                if previous == 0:
+                    detail = f"First heading on the page is H{level}; the page should start with H1."
+                else:
+                    detail = f"Heading level jumps from H{previous} to H{level}."
+                findings.append(Finding("heading-order", "low", url, detail))
                 break
             previous = level
     return findings
