@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import urlparse
 
 from .models import Finding
+from .report_assets import SCRIPT, STYLE
 
 _ORDER = [("high", "High priority"), ("medium", "Medium priority"), ("low", "Low priority")]
 
@@ -42,7 +43,7 @@ def _row(f: Finding) -> str:
     return (
         f'<li class="finding"><span class="mark" aria-hidden="true">{_SYMBOLS[f.severity]}</span>'
         f"<div><strong>{escape(f.check)}</strong>"
-        f"<p><code>{escape(_display_path(f.url))}</code> {escape(f.detail)}</p></div></li>"
+        f"<p><code>{escape(_display_path(f.url))}</code> <span>{escape(f.detail)}</span></p></div></li>"
     )
 
 
@@ -68,7 +69,7 @@ def to_html(findings: list[Finding], *, site: str, pages: int, generated_at: str
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>Site health review: {escape(site)}</title><style></style></head><body><main>"
+        f"<title>Site health review: {escape(site)}</title><style>{STYLE}</style></head><body><main>"
         f'<header><h1>Site health review</h1><p class="meta"><code>{escape(site)}</code> \u00b7 '
         f"{pages} {plural} \u00b7 {escape(generated_at)}</p></header>"
         f'<section class="summary"><div class="bar" role="img" aria-label="{escape(summary_text)}">{bar}</div>'
@@ -81,5 +82,5 @@ def to_html(findings: list[Finding], *, site: str, pages: int, generated_at: str
         '<input id="q" type="search" placeholder="Search" aria-label="Search findings"></nav>'
         f'<div id="findings">{body}</div><p id="none" hidden>No findings match.</p>'
         '<footer>Read-only review of the pages listed. Findings are opportunities to improve.</footer>'
-        "</main><script></script></body></html>"
+        f"</main><script>{SCRIPT}</script></body></html>"
     )

@@ -51,3 +51,47 @@ def test_severity_has_symbol_and_label():
     assert "▲ High priority" in html
     assert "■ Medium priority" in html
     assert "● Low priority" in html
+
+
+def _part(html, tag):
+    m = re.search(rf"<{tag}>(.*?)</{tag}>", html, re.S)
+    return m.group(1) if m else ""
+
+
+def test_page_is_self_contained():
+    html = render()
+    for banned in ("<link", "@import", " src=", 'href="http'):
+        assert banned not in html
+
+
+def test_long_unbroken_text_wraps():
+    assert "overflow-wrap" in _part(render(), "style")
+
+
+def test_print_rules_present():
+    css = _part(render(), "style")
+    assert "@media print" in css
+    print_block = css[css.index("@media print"):]
+    assert re.search(r"#controls\s*\{[^}]*display:\s*none", print_block)
+
+
+def test_findings_visible_without_script():
+    html = re.sub(r"<script>.*?</script>", "", render(), flags=re.S)
+    for f in SAMPLE:
+        assert f.check in html
+    assert re.search(r'<nav id="controls" hidden>', html)
+
+
+def test_red_only_for_high():
+    css = _part(render(), "style")
+    assert len(re.findall(r"#[0-9a-fA-F]{6}\b", css.split("@media print")[0])) >= 1
+    reds = re.findall(r"--high\s*:\s*(#[0-9a-fA-F]{6})", css)
+    assert len(reds) == 1 and css.count(reds[0]) == 1
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if "var(--high)" in body:
+            assert "high" in selector
+
+
+def test_script_uses_text_only():
+    js = _part(render(), "script")
+    assert js and "innerHTML" not in js and "eval(" not in js
