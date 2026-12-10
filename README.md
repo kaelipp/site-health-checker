@@ -17,6 +17,14 @@ pip install -r requirements.txt
 python -m shc.cli https://example.com/ --max-pages 3 --out report.md
 ```
 
+For a report to show to other people, write one self-contained HTML file (works offline, prints cleanly):
+
+```
+python -m shc.cli https://example.com/ --max-pages 3 --html report.html
+```
+
+`--html` and `--out` can be used together; with `--html` alone, no Markdown is printed.
+
 Local API (for learning and demos; bind to localhost only, since it fetches any URL it is given):
 
 ```
@@ -40,5 +48,6 @@ Tests run against a local fixture server (404s, redirect loops, 403 bot-protecti
 - `shc/net_checks.py` links, headers, TLS, mixed content
 - `shc/audit.py` combines the checks
 - `shc/report.py`, `shc/cli.py`, `shc/api.py` output and interfaces
+- `shc/report_assets.py` CSS and JavaScript embedded in the HTML report
 
 Use only on sites you own or have permission to review.

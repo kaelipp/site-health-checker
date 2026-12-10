@@ -63,3 +63,30 @@ def test_cli_writes_report_file(server, tmp_path):
     out = tmp_path / "report.md"
     code = main([base + "/ok", "--out", str(out), "--min-interval", "0"])
     assert code == 0 and out.read_text().startswith("# Site health")
+
+
+def test_cli_writes_html_report(server, tmp_path, capsys):
+    base, _ = server
+    out = tmp_path / "report.html"
+    code = main([base + "/ok", "--html", str(out), "--min-interval", "0"])
+    text = out.read_text(encoding="utf-8")
+    assert code == 0
+    assert text.startswith("<!doctype html>") and 'charset="utf-8"' in text
+    assert "1 page" in text
+    assert capsys.readouterr().out == ""
+
+
+def test_cli_html_and_markdown_together(server, tmp_path):
+    base, _ = server
+    md, page = tmp_path / "report.md", tmp_path / "report.html"
+    main([base + "/ok", "--out", str(md), "--html", str(page), "--min-interval", "0"])
+    assert md.read_text(encoding="utf-8").startswith("# Site health")
+    assert page.read_text(encoding="utf-8").startswith("<!doctype html>")
+
+
+def test_html_file_keeps_non_ascii(tmp_path, monkeypatch):
+    text = "Überprüfung — 検査"
+    monkeypatch.setattr("shc.cli.run_audit", lambda *a, **k: [Finding("title", "low", "https://x.test/", text)])
+    out = tmp_path / "report.html"
+    main(["https://x.test/", "--html", str(out)])
+    assert text in out.read_bytes().decode("utf-8")
